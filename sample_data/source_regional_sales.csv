@@ -1,0 +1,151 @@
+order_number,client_id,first_name,last_name,email,city,country_code,sale_date,product_type,payment_type,order_status,item_count,total_usd
+CSV_ORD_500001,CUST_1001,Leslie,Vasquez,leslie.v@gmail.com,New York,US,2026.04.12,Electronics ,UPI,COMPLETED,2,248.50
+CSV_ORD_500002,CUST_1002,Jeffrey,Smith,jeffrey.s@yahoo.com,London,UK,2026.03.18, fashion,Credit Card,PENDING,4,612.00
+CSV_ORD_500003,CUST_1003,Michael,Williams,m.williams@outlook.com,Berlin,DE,2026.01.29,Home & Kitchen ,Net Banking,completed,1,85.20
+CSV_ORD_500004,CUST_1004,Kathleen,Jones,kathleen.j@gmail.com,Mumbai,IN,2026.02.14,BEAUTY,PayPal,CANCELLED,3,142.90
+CSV_ORD_500005,CUST_1005,David,Brown,d.brown@gmail.com,Delhi,IN,2026.05.02, Sports ,UPI,COMPLETED,5,890.00
+CSV_ORD_500006,CUST_1006,Angela,Davis,,Bangalore,IN,2026.06.11,Electronics ,Credit Card,,2,310.00
+CSV_ORD_500007,CUST_1007,James,Miller,james.m@yahoo.com,New York,US,2026.03.04, fashion,UPI,COMPLETED,1,45.00
+CSV_ORD_500008,CUST_1008,Patricia,Wilson,p.wilson@gmail.com,London,UK,2026.04.22,Home & Kitchen ,Net Banking,PENDING,4,520.40
+CSV_ORD_500009,CUST_1009,Robert,Moore,robert.m@gmail.com,Berlin,DE,2026.01.08,BEAUTY,Credit Card,completed,2,98.00
+CSV_ORD_500010,CUST_1010,Linda,Taylor,linda.t@outlook.com,Delhi,IN,2026.05.19, Sports ,UPI,CANCELLED,1,115.00
+CSV_ORD_500011,CUST_1011,William,Anderson,w.anderson@gmail.com,Mumbai,IN,2026.02.27,Electronics ,Net Banking,COMPLETED,3,740.00
+CSV_ORD_500012,CUST_1012,Barbara,Thomas,,Bangalore,IN,2026.06.01, fashion,Credit Card,COMPLETED,2,160.00
+CSV_ORD_500013,CUST_1013,Richard,Jackson,richard.j@yahoo.com,New York,US,2026.03.15,Home & Kitchen ,UPI,PENDING,5,430.50
+CSV_ORD_500014,CUST_1014,Elizabeth,White,e.white@gmail.com,London,UK,2026.04.03,BEAUTY,PayPal,COMPLETED,1,55.00
+CSV_ORD_500015,CUST_1015,Joseph,Harris,joseph.h@gmail.com,Berlin,DE,2026.01.19, Sports ,Credit Card,CANCELLED,2,210.00
+CSV_ORD_500016,CUST_1016,Jessica,Martin,jessica.m@outlook.com,Delhi,IN,2026.05.10,Electronics ,UPI,COMPLETED,4,920.00
+CSV_ORD_500017,CUST_1017,Thomas,Thompson,t.thompson@gmail.com,Mumbai,IN,2026.02.05, fashion,Net Banking,completed,1,78.00
+CSV_ORD_500018,CUST_1018,Sarah,Garcia,,Bangalore,IN,2026.06.18,Home & Kitchen ,Credit Card,PENDING,3,290.00
+CSV_ORD_500019,CUST_1019,Charles,Martinez,charles.m@yahoo.com,New York,US,2026.03.22,BEAUTY,UPI,COMPLETED,2,110.00
+CSV_ORD_500020,CUST_1020,Karen,Robinson,k.robinson@gmail.com,London,UK,2026.04.30, Sports ,Net Banking,COMPLETED,1,185.00
+CSV_ORD_500021,CUST_1021,Christopher,Clark,c.clark@gmail.com,Berlin,DE,2026.01.14,Electronics ,Credit Card,CANCELLED,5,980.00
+CSV_ORD_500022,CUST_1022,Nancy,Rodriguez,nancy.r@outlook.com,Delhi,IN,2026.05.25, fashion,UPI,COMPLETED,2,140.00
+CSV_ORD_500023,CUST_1023,Daniel,Lewis,daniel.l@gmail.com,Mumbai,IN,2026.02.18,Home & Kitchen ,PayPal,COMPLETED,1,165.00
+CSV_ORD_500024,CUST_1024,Lisa,Lee,,Bangalore,IN,2026.06.05,BEAUTY,Credit Card,,3,125.00
+CSV_ORD_500025,CUST_1025,Matthew,Walker,m.walker@yahoo.com,New York,US,2026.03.09, Sports ,UPI,PENDING,2,240.00
+CSV_ORD_500026,CUST_1026,Betty,Hall,b.hall@gmail.com,London,UK,2026.04.16,Electronics ,Net Banking,completed,1,650.00
+CSV_ORD_500027,CUST_1027,Anthony,Allen,a.allen@gmail.com,Berlin,DE,2026.01.23, fashion,Credit Card,COMPLETED,4,310.00
+CSV_ORD_500028,CUST_1028,Sandra,Young,sandra.y@outlook.com,Delhi,IN,2026.05.14,Home & Kitchen ,UPI,CANCELLED,2,210.00
+CSV_ORD_500029,CUST_1029,Mark,Hernandez,mark.h@gmail.com,Mumbai,IN,2026.02.22,BEAUTY,Net Banking,COMPLETED,1,42.00
+CSV_ORD_500030,CUST_1030,Ashley,King,,Bangalore,IN,2026.06.20, Sports ,Credit Card,COMPLETED,3,320.00
+CSV_ORD_500031,CUST_1031,Donald,Wright,d.wright@yahoo.com,New York,US,2026.03.28,Electronics ,UPI,PENDING,2,810.00
+CSV_ORD_500032,CUST_1032,Kimberly,Lopez,k.lopez@gmail.com,London,UK,2026.04.08, fashion,PayPal,COMPLETED,1,95.00
+CSV_ORD_500033,CUST_1033,Steven,Hill,steven.h@gmail.com,Berlin,DE,2026.01.05,Home & Kitchen ,Credit Card,completed,4,480.00
+CSV_ORD_500034,CUST_1034,Donna,Scott,donna.s@outlook.com,Delhi,IN,2026.05.08,BEAUTY,UPI,CANCELLED,2,88.00
+CSV_ORD_500035,CUST_1035,Paul,Green,p.green@gmail.com,Mumbai,IN,2026.02.11, Sports ,Net Banking,COMPLETED,1,160.00
+CSV_ORD_500036,CUST_1036,Emily,Adams,,Bangalore,IN,2026.06.14,Electronics ,Credit Card,COMPLETED,5,990.00
+CSV_ORD_500037,CUST_1037,Andrew,Baker,a.baker@yahoo.com,New York,US,2026.03.02, fashion,UPI,PENDING,2,130.00
+CSV_ORD_500038,CUST_1038,Michelle,Gonzalez,m.gonzalez@gmail.com,London,UK,2026.04.26,Home & Kitchen ,Net Banking,COMPLETED,1,175.00
+CSV_ORD_500039,CUST_1039,Joshua,Nelson,joshua.n@gmail.com,Berlin,DE,2026.01.17,BEAUTY,Credit Card,COMPLETED,3,135.00
+CSV_ORD_500040,CUST_1040,Amanda,Carter,a.carter@outlook.com,Delhi,IN,2026.05.30, Sports ,UPI,CANCELLED,1,195.00
+CSV_ORD_500041,CUST_1041,Kenneth,Mitchell,k.mitchell@gmail.com,Mumbai,IN,2026.02.01,Electronics ,PayPal,completed,2,780.00
+CSV_ORD_500042,CUST_1042,Rohan,Jain,rohan.jain@gmail.com,Delhi,IN,2026.06.04,Electronics ,Credit Card,COMPLETED,1,450.00
+CSV_ORD_500043,CUST_1043,Brian,Roberts,b.roberts@yahoo.com,Bangalore,IN,2026.03.11, fashion,UPI,PENDING,4,280.00
+CSV_ORD_500044,CUST_1044,Melissa,Turner,m.turner@gmail.com,New York,US,2026.04.19,Home & Kitchen ,Net Banking,COMPLETED,2,220.00
+CSV_ORD_500045,CUST_1045,Kevin,Phillips,kevin.p@gmail.com,London,UK,2026.01.31,BEAUTY,Credit Card,COMPLETED,1,62.00
+CSV_ORD_500046,CUST_1046,Deborah,Campbell,,Berlin,DE,2026.05.05, Sports ,UPI,,3,290.00
+CSV_ORD_500047,CUST_1047,Ronald,Parker,r.parker@outlook.com,Delhi,IN,2026.02.16,Electronics ,Net Banking,CANCELLED,1,510.00
+CSV_ORD_500048,CUST_1048,Stephanie,Evans,s.evans@gmail.com,Mumbai,IN,2026.06.22, fashion,Credit Card,COMPLETED,2,150.00
+CSV_ORD_500049,CUST_1049,Timothy,Edwards,t.edwards@yahoo.com,Bangalore,IN,2026.03.25,Home & Kitchen ,UPI,PENDING,1,190.00
+CSV_ORD_500050,CUST_1050,Rebecca,Collins,r.collins@gmail.com,New York,US,2026.04.01,BEAUTY,PayPal,completed,4,180.00
+CSV_ORD_900001,CUST_9001,George,Stewart,george.s@gmail.com,London,UK,2026.05.12, Sports ,Credit Card,COMPLETED,2,145.00
+CSV_ORD_900002,CUST_9002,Sharon,Sánchez,sharon.s@outlook.com,Berlin,DE,2026.02.08,Electronics ,UPI,CANCELLED,1,620.00
+CSV_ORD_900003,CUST_9003,Edward,Morris,e.morris@gmail.com,Delhi,IN,2026.01.22, fashion,Net Banking,COMPLETED,3,210.00
+CSV_ORD_900004,CUST_9004,Cynthia,Rogers,,Mumbai,IN,2026.06.10,Home & Kitchen ,Credit Card,PENDING,1,180.00
+CSV_ORD_900005,CUST_9005,Ronald,Reed,r.reed@yahoo.com,Bangalore,IN,2026.03.17,BEAUTY,UPI,completed,2,95.00
+CSV_ORD_900006,CUST_9006,Kathleen,Cook,k.cook@gmail.com,New York,US,2026.04.29, Sports ,PayPal,COMPLETED,1,210.00
+CSV_ORD_900007,CUST_9007,Jason,Morgan,jason.m@gmail.com,London,UK,2026.01.11,Electronics ,Credit Card,CANCELLED,4,840.00
+CSV_ORD_900008,CUST_9008,Amy,Bell,amy.b@outlook.com,Berlin,DE,2026.05.18, fashion,UPI,COMPLETED,2,160.00
+CSV_ORD_900009,CUST_9009,Jeffrey,Murphy,j.murphy@gmail.com,Delhi,IN,2026.02.24,Home & Kitchen ,Net Banking,PENDING,1,230.00
+CSV_ORD_900010,CUST_9010,Angela,Bailey,,Mumbai,IN,2026.06.02,BEAUTY,Credit Card,COMPLETED,3,115.00
+CSV_ORD_900011,CUST_9011,Ryan,Rivera,ryan.r@yahoo.com,Bangalore,IN,2026.03.05, Sports ,UPI,completed,1,175.00
+CSV_ORD_900012,CUST_9012,Gary,Cooper,g.cooper@gmail.com,New York,US,2026.04.14,Electronics ,Net Banking,CANCELLED,2,710.00
+CSV_ORD_900013,CUST_9013,Anna,Richardson,a.richardson@gmail.com,London,UK,2026.01.30, fashion,Credit Card,COMPLETED,1,85.00
+CSV_ORD_900014,CUST_9014,Jacob,Cox,j.cox@outlook.com,Berlin,DE,2026.05.21,Home & Kitchen ,UPI,PENDING,3,340.00
+CSV_ORD_900015,CUST_9015,Brenda,Howard,b.howard@gmail.com,Delhi,IN,2026.02.09,BEAUTY,PayPal,COMPLETED,2,90.00
+CSV_ORD_900016,CUST_9016,Nicholas,Ward,,Mumbai,IN,2026.06.16, Sports ,Credit Card,,1,160.00
+CSV_ORD_900017,CUST_9017,Pamela,Torres,p.torres@yahoo.com,Bangalore,IN,2026.03.21,Electronics ,UPI,CANCELLED,2,950.00
+CSV_ORD_900018,CUST_9018,Eric,Peterson,e.peterson@gmail.com,New York,US,2026.04.06, fashion,Net Banking,COMPLETED,1,110.00
+CSV_ORD_900019,CUST_9019,Samantha,Gray,s.gray@gmail.com,London,UK,2026.01.03,Home & Kitchen ,Credit Card,completed,4,420.00
+CSV_ORD_900020,CUST_9020,Stephen,Ramirez,s.ramirez@outlook.com,Berlin,DE,2026.05.09,BEAUTY,UPI,PENDING,1,48.00
+CSV_ORD_900021,CUST_9021,Christine,James,c.james@gmail.com,Delhi,IN,2026.02.13, Sports ,Net Banking,COMPLETED,2,220.00
+CSV_ORD_900022,CUST_9022,Larry,Watson,,Mumbai,IN,2026.06.24,Electronics ,Credit Card,CANCELLED,1,580.00
+CSV_ORD_900023,CUST_9023,Helen,Brooks,helen.b@yahoo.com,Bangalore,IN,2026.03.31, fashion,UPI,COMPLETED,3,240.00
+CSV_ORD_900024,CUST_9024,Frank,Kelly,f.kelly@gmail.com,New York,US,2026.04.18,Home & Kitchen ,PayPal,PENDING,1,195.00
+CSV_ORD_900025,CUST_9025,Debra,Sanders,d.sanders@gmail.com,London,UK,2026.01.26,BEAUTY,Credit Card,COMPLETED,2,110.00
+CSV_ORD_900026,CUST_9026,Scott,Price,s.price@outlook.com,Berlin,DE,2026.05.03, Sports ,UPI,completed,1,135.00
+CSV_ORD_900027,CUST_9027,Rachel,Bennett,r.bennett@gmail.com,Delhi,IN,2026.02.28,Electronics ,Net Banking,CANCELLED,3,910.00
+CSV_ORD_900028,CUST_9028,Raymond,Wood,,Mumbai,IN,2026.06.08, fashion,Credit Card,COMPLETED,2,140.00
+CSV_ORD_900029,CUST_9029,Carolyn,Barnes,c.barnes@yahoo.com,Bangalore,IN,2026.03.13,Home & Kitchen ,UPI,PENDING,1,160.00
+CSV_ORD_900030,CUST_9030,Gregory,Ross,g.ross@gmail.com,New York,US,2026.04.25,BEAUTY,PayPal,COMPLETED,4,180.00
+CSV_ORD_900031,CUST_9031,Maria,Henderson,m.henderson@gmail.com,London,UK,2026.01.16, Sports ,Credit Card,CANCELLED,1,190.00
+CSV_ORD_900032,CUST_9032,Samuel,Coleman,s.coleman@outlook.com,Berlin,DE,2026.05.15,Electronics ,UPI,COMPLETED,2,820.00
+CSV_ORD_900033,CUST_9033,Heather,Jenkins,h.jenkins@gmail.com,Delhi,IN,2026.02.03, fashion,Net Banking,completed,1,95.00
+CSV_ORD_900034,CUST_9034,Benjamin,Perry,,Mumbai,IN,2026.06.19,Home & Kitchen ,Credit Card,PENDING,3,310.00
+CSV_ORD_900035,CUST_9035,Diane,Powell,d.powell@yahoo.com,Bangalore,IN,2026.03.27,BEAUTY,UPI,COMPLETED,2,85.00
+CSV_ORD_900036,CUST_9036,Patrick,Long,p.long@gmail.com,New York,US,2026.04.11, Sports ,Credit Card,CANCELLED,1,150.00
+CSV_ORD_900037,CUST_9037,Julie,Patterson,j.patterson@gmail.com,London,UK,2026.01.21,Electronics ,Net Banking,COMPLETED,3,990.00
+CSV_ORD_900038,CUST_9038,Alexander,Hughes,a.hughes@outlook.com,Berlin,DE,2026.05.28, fashion,UPI,PENDING,1,120.00
+CSV_ORD_900039,CUST_9039,Joyce,Flores,j.flores@gmail.com,Delhi,IN,2026.02.17,Home & Kitchen ,PayPal,COMPLETED,2,240.00
+CSV_ORD_900040,CUST_9040,Dennis,Washington,,Mumbai,IN,2026.06.03,BEAUTY,Credit Card,,1,65.00
+CSV_ORD_900041,CUST_9041,Evelyn,Butler,e.butler@yahoo.com,Bangalore,IN,2026.03.07, Sports ,UPI,COMPLETED,2,210.00
+CSV_ORD_900042,CUST_9042,Jerry,Simmons,j.simmons@gmail.com,New York,US,2026.04.21,Electronics ,Credit Card,completed,1,750.00
+CSV_ORD_900043,CUST_9043,Joan,Foster,j.foster@gmail.com,London,UK,2026.01.09, fashion,Net Banking,CANCELLED,3,180.00
+CSV_ORD_900044,CUST_9044,Tyler,Gonzales,t.gonzales@outlook.com,Berlin,DE,2026.05.11,Home & Kitchen ,UPI,COMPLETED,1,170.00
+CSV_ORD_900045,CUST_9045,Christina,Bryant,c.bryant@gmail.com,Delhi,IN,2026.02.21,BEAUTY,Credit Card,PENDING,2,90.00
+CSV_ORD_900046,CUST_9046,Aaron,Alexander,,Mumbai,IN,2026.06.25, Sports ,Net Banking,COMPLETED,1,160.00
+CSV_ORD_900047,CUST_9047,Frances,Russell,f.russell@yahoo.com,Bangalore,IN,2026.03.19,Electronics ,UPI,COMPLETED,4,980.00
+CSV_ORD_900048,CUST_9048,Henry,Griffin,h.griffin@gmail.com,New York,US,2026.04.04, fashion,PayPal,CANCELLED,1,85.00
+CSV_ORD_900049,CUST_9049,Kathryn,Diaz,k.diaz@gmail.com,London,UK,2026.01.27,Home & Kitchen ,Credit Card,completed,2,280.00
+CSV_ORD_900050,CUST_9050,Douglas,Hayes,d.hayes@outlook.com,Berlin,DE,2026.05.07,BEAUTY,UPI,PENDING,1,72.00
+CSV_ORD_900051,CUST_9051,Ann,Myers,ann.m@gmail.com,Delhi,IN,2026.02.06, Sports ,Net Banking,COMPLETED,3,290.00
+CSV_ORD_900052,CUST_9052,Peter,Ford,,Mumbai,IN,2026.06.12,Electronics ,Credit Card,COMPLETED,1,640.00
+CSV_ORD_900053,CUST_9053,Jean,Hamilton,j.hamilton@yahoo.com,Bangalore,IN,2026.03.23, fashion,UPI,CANCELLED,2,130.00
+CSV_ORD_900054,CUST_9054,Walter,Graham,w.graham@gmail.com,New York,US,2026.04.15,Home & Kitchen ,Net Banking,COMPLETED,1,190.00
+CSV_ORD_900055,CUST_9055,Alice,Sullivan,a.sullivan@gmail.com,London,UK,2026.01.13,BEAUTY,Credit Card,completed,2,110.00
+CSV_ORD_900056,CUST_9056,Harold,Wallace,h.wallace@outlook.com,Berlin,DE,2026.05.23, Sports ,UPI,PENDING,1,140.00
+CSV_ORD_900057,CUST_9057,Doris,Woods,d.woods@gmail.com,Delhi,IN,2026.02.26,Electronics ,PayPal,COMPLETED,3,890.00
+CSV_ORD_900058,CUST_9058,Arthur,Cole,,Mumbai,IN,2026.06.07, fashion,Credit Card,CANCELLED,1,75.00
+CSV_ORD_900059,CUST_9059,Sara,West,sara.w@yahoo.com,Bangalore,IN,2026.03.01,Home & Kitchen ,UPI,COMPLETED,2,260.00
+CSV_ORD_900060,CUST_9060,Roger,Jordan,r.jordan@gmail.com,New York,US,2026.04.28,BEAUTY,Net Banking,PENDING,1,55.00
+CSV_ORD_900061,CUST_9061,Lois,Owens,l.owens@gmail.com,London,UK,2026.01.18, Sports ,Credit Card,COMPLETED,2,180.00
+CSV_ORD_900062,CUST_9062,Joe,Reynolds,j.reynolds@outlook.com,Berlin,DE,2026.05.16,Electronics ,UPI,completed,1,720.00
+CSV_ORD_900063,CUST_9063,Evelyn,Fisher,e.fisher@gmail.com,Delhi,IN,2026.02.10, fashion,Net Banking,CANCELLED,3,190.00
+CSV_ORD_900064,CUST_9064,Juan,Ellis,,Mumbai,IN,2026.06.21,Home & Kitchen ,Credit Card,COMPLETED,1,210.00
+CSV_ORD_900065,CUST_9065,Ashley,Harrison,a.harrison@yahoo.com,Bangalore,IN,2026.03.16,BEAUTY,UPI,PENDING,2,80.00
+CSV_ORD_900066,CUST_9066,Albert,Gibson,a.gibson@gmail.com,New York,US,2026.04.09, Sports ,PayPal,COMPLETED,1,165.00
+CSV_ORD_900067,CUST_9067,Teresa,Mcdonald,t.mcdonald@gmail.com,London,UK,2026.01.06,Electronics ,Credit Card,CANCELLED,2,920.00
+CSV_ORD_900068,CUST_9068,Wayne,Cruz,w.cruz@outlook.com,Berlin,DE,2026.05.01, fashion,UPI,COMPLETED,1,110.00
+CSV_ORD_900069,CUST_9069,Phyllis,Marshall,p.marshall@gmail.com,Delhi,IN,2026.02.15,Home & Kitchen ,Net Banking,completed,3,320.00
+CSV_ORD_900070,CUST_9070,Billy,Ortiz,,Mumbai,IN,2026.06.13,BEAUTY,Credit Card,PENDING,1,60.00
+CSV_ORD_900071,CUST_9071,Steve,Gomez,s.gomez@yahoo.com,Bangalore,IN,2026.03.29, Sports ,UPI,COMPLETED,2,210.00
+CSV_ORD_900072,CUST_9072,Louis,Murray,l.murray@gmail.com,New York,US,2026.04.17,Electronics ,Credit Card,CANCELLED,1,850.00
+CSV_ORD_900073,CUST_9073,Norma,Freeman,n.freeman@gmail.com,London,UK,2026.01.24, fashion,PayPal,COMPLETED,2,140.00
+CSV_ORD_900074,CUST_9074,Eugene,Wells,e.wells@outlook.com,Berlin,DE,2026.05.20,Home & Kitchen ,UPI,PENDING,1,180.00
+CSV_ORD_900075,CUST_9075,Ann,Webb,ann.webb@gmail.com,Delhi,IN,2026.02.04,BEAUTY,Net Banking,completed,3,125.00
+CSV_ORD_900076,CUST_9076,Randy,Simpson,,Mumbai,IN,2026.06.26, Sports ,Credit Card,,1,150.00
+CSV_ORD_900077,CUST_9077,Howard,Stevens,h.stevens@yahoo.com,Bangalore,IN,2026.03.10,Electronics ,UPI,COMPLETED,2,780.00
+CSV_ORD_900078,CUST_9078,Fred,Tucker,f.tucker@gmail.com,New York,US,2026.04.02, fashion,Credit Card,CANCELLED,1,90.00
+CSV_ORD_900079,CUST_9079,Lori,Porter,l.porter@gmail.com,London,UK,2026.01.12,Home & Kitchen ,Net Banking,COMPLETED,2,240.00
+CSV_ORD_900080,CUST_9080,Eugene,Hunter,e.hunter@outlook.com,Berlin,DE,2026.05.27,BEAUTY,UPI,PENDING,1,75.00
+CSV_ORD_900081,CUST_9081,Vincent,Hicks,v.hicks@gmail.com,Delhi,IN,2026.02.20, Sports ,PayPal,COMPLETED,3,270.00
+CSV_ORD_900082,CUST_9082,Russell,Crawford,,Mumbai,IN,2026.06.09,Electronics ,Credit Card,completed,1,690.00
+CSV_ORD_900083,CUST_9083,Bobby,Henry,b.henry@yahoo.com,Bangalore,IN,2026.03.24, fashion,UPI,CANCELLED,2,160.00
+CSV_ORD_900084,CUST_9084,Johnny,Boyd,j.boyd@gmail.com,New York,US,2026.04.13,Home & Kitchen ,Net Banking,COMPLETED,1,210.00
+CSV_ORD_900085,CUST_9085,Phillip,Mason,p.mason@gmail.com,London,UK,2026.01.28,BEAUTY,Credit Card,PENDING,2,85.00
+CSV_ORD_900086,CUST_9086,Shawn,Morales,s.morales@outlook.com,Berlin,DE,2026.05.17, Sports ,UPI,COMPLETED,1,175.00
+CSV_ORD_900087,CUST_9087,Clarence,Kennedy,c.kennedy@gmail.com,Delhi,IN,2026.02.12,Electronics ,Net Banking,CANCELLED,2,820.00
+CSV_ORD_900088,CUST_9088,Ernest,Warren,,Mumbai,IN,2026.06.15, fashion,Credit Card,COMPLETED,1,110.00
+CSV_ORD_900089,CUST_9089,Craig,Dixon,c.dixon@yahoo.com,Bangalore,IN,2026.03.03,Home & Kitchen ,UPI,completed,3,340.00
+CSV_ORD_900090,CUST_9090,Alan,Ramos,a.ramos@gmail.com,New York,US,2026.04.23,BEAUTY,PayPal,PENDING,1,65.00
+CSV_ORD_900091,CUST_9091,Carl,Reyes,c.reyes@gmail.com,London,UK,2026.01.07, Sports ,Credit Card,COMPLETED,2,190.00
+CSV_ORD_900092,CUST_9092,Arthur,Burns,a.burns@outlook.com,Berlin,DE,2026.05.04,Electronics ,UPI,CANCELLED,1,760.00
+CSV_ORD_900093,CUST_9093,Victor,Gordon,v.gordon@gmail.com,Delhi,IN,2026.02.23, fashion,Net Banking,COMPLETED,2,150.00
+CSV_ORD_900094,CUST_9094,Albert,Shaw,,Mumbai,IN,2026.06.23,Home & Kitchen ,Credit Card,PENDING,1,180.00
+CSV_ORD_900095,CUST_9095,Lawrence,Holmes,l.holmes@yahoo.com,Bangalore,IN,2026.03.14,BEAUTY,UPI,COMPLETED,3,110.00
+CSV_ORD_900096,CUST_9096,Dylan,Rice,dylan.r@gmail.com,New York,US,2026.04.07, Sports ,Credit Card,completed,1,160.00
+CSV_ORD_900097,CUST_9097,Jesse,Robertson,jesse.r@gmail.com,London,UK,2026.01.15,Electronics ,Net Banking,CANCELLED,2,910.00
+CSV_ORD_900098,CUST_9098,Willie,Hunt,w.hunt@outlook.com,Berlin,DE,2026.05.26, fashion,UPI,COMPLETED,1,95.00
+CSV_ORD_900099,CUST_9099,Bryan,Black,b.black@gmail.com,Delhi,IN,2026.02.07,Home & Kitchen ,PayPal,PENDING,2,220.00
+CSV_ORD_900100,CUST_9100,Joe,Daniels,j.daniels@gmail.com,Mumbai,IN,2026.06.06,BEAUTY,Credit Card,COMPLETED,1,70.00

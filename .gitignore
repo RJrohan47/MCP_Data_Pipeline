@@ -1,3 +1,19 @@
 .venv/
 __pycache__/
 *.py[cod]
+
+# Local secrets and environment-specific configuration
+.env
+.env.*
+!.env.example
+
+# Credential files, certificates, and private keys
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local IDE configuration
+.vscode/

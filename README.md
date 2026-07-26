@@ -1,153 +1,239 @@
-# MCP Data Integration Demo
+# Multi-Source Lakehouse Ingestion Pipeline
 
-## 1. Refined understanding of the requirement
+An end-to-end Python data pipeline that uses **FastMCP** to expose reusable ingestion tools. It stages mocked PostgreSQL, CSV, Excel, and JSON sales data in **Amazon S3**, standardizes those sources into a common model, and writes Snappy-compressed **Parquet** tables to a Silver layer.
 
-This project demonstrates a small MCP-based data integration system. The MCP client starts and connects to a FastMCP server, discovers tools, and orchestrates a workflow that reads employee data from Excel, CSV, JSON, and SQLite sources. The server owns all data operations: source reading, normalization, validation, merging, and export.
+> [!NOTE]
+> All files in `sample_data/` are mocked demo data and are intentionally kept in the repository. Credentials are read only from a local `.env` file, which is ignored by Git.
 
-Every source can use different column names, but all records are converted to this fixed schema:
+## Contents
+
+- [Architecture](#architecture)
+- [Features](#features)
+- [Repository structure](#repository-structure)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Run the pipeline](#run-the-pipeline)
+- [MCP tools](#mcp-tools)
+- [Data layers and outputs](#data-layers-and-outputs)
+- [Troubleshooting](#troubleshooting)
+- [Security](#security)
+- [Roadmap](#roadmap)
+
+## Architecture
 
 ```text
-employee_id, employee_name, department, salary, joining_date, source_system
+                         BRONZE — RAW INGESTION
+
+ PostgreSQL table ──┐
+ CSV file ──────────┼──> FastMCP tools ───> Amazon S3 landing/
+ Excel workbook ────┤                         ├── sql/
+ JSON API payload ──┘                         ├── csv/
+                                            ├── excel/
+                                            └── json/
+                                                        │
+                                                        ▼
+                    SILVER — STANDARDIZATION AND PARQUET
+
+                    Source transformers normalize, combine,
+                       and deduplicate mocked source data
+                                                        │
+                                                        ▼
+                                             Amazon S3 silver/
+                                             ├── fact_sales_transactions/
+                                             ├── dim_customers/
+                                             └── dim_products/
 ```
 
-## 2. Proposed MCP architecture
+## Features
 
-```text
-User
-  -> MCP Client
-  -> FastMCP Server
-  -> Source-specific tools
-  -> Data parsers
-  -> Schema normalizer
-  -> Validator
-  -> Data merger
-  -> Final unified dataset
-```
+- **Multi-source ingestion:** PostgreSQL, CSV, Excel, and JSON inputs.
+- **MCP tool interface:** FastMCP exposes ingestion and transformation routines as callable tools.
+- **Schema normalization:** Source-specific column names are mapped into common sales, customer, and product entities.
+- **In-memory S3 processing:** Landing files are read from S3 and Parquet is written through memory buffers.
+- **Efficient Silver storage:** Output is Apache Parquet with Snappy compression.
+- **Mocked data included:** The repository can be inspected without sharing real business data.
 
-MCP is useful here because it separates orchestration from implementation. The client only decides which tools to call and in what order. The server exposes stable data-operation tools that can be used by this client, another MCP client, or an AI application.
-
-## 3. Project folder structure
+## Repository structure
 
 ```text
 .
-|-- server.py
-|-- client.py
-|-- schema.py
-|-- normalizer.py
-|-- validators.py
-|-- merger.py
-|-- exporter.py
-|-- generate_sample_data.py
-|-- requirements.txt
-|-- data_sources/
-|   |-- excel_reader.py
-|   |-- csv_reader.py
-|   |-- sql_reader.py
-|   |-- json_reader.py
-|   |-- powerbi_reader.py
-|   `-- common.py
-|-- sample_data/
-`-- output/
+├── sample_data/                         # Mocked CSV, Excel, and JSON source files
+├── src/
+│   ├── config.py                         # Reads AWS and PostgreSQL variables from .env
+│   ├── database.py                       # PostgreSQL table-to-CSV extraction
+│   ├── storage.py                        # Amazon S3 client and upload helper
+│   ├── parquet_utils.py                  # S3 reads and Snappy Parquet writes
+│   ├── server.py                         # FastMCP server and public tools
+│   └── transformers/
+│       ├── sql_source.py                 # PostgreSQL landing-data transformer
+│       ├── spreadsheet_source.py         # CSV and Excel transformer
+│       ├── json_source.py                # JSON order transformer
+│       └── base.py                       # Shared name-cleaning helper
+├── test_connections.py                   # Optional AWS and PostgreSQL connectivity test
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
-## 4. Complete code for each file
+## Quick start
 
-The complete runnable code is in the project files above. The key roles are:
+### Prerequisites
 
-- `server.py`: FastMCP tool provider.
-- `client.py`: MCP workflow orchestrator.
-- `data_sources/*`: source-specific parsers.
-- `normalizer.py`: maps source columns into the fixed schema.
-- `schema.py` and `validators.py`: Pydantic schema and validation.
-- `merger.py`: combines valid records and removes duplicate `employee_id` values.
-- `exporter.py`: writes CSV or Excel output.
+- Python 3.10 or later
+- An AWS account, S3 bucket, and IAM credentials with bucket access
+- A reachable PostgreSQL instance containing the configured source table
 
-## 5. Sample data generation code
+### Install
 
-`generate_sample_data.py` creates:
-
-- `sample_data/employees.xlsx`
-- `sample_data/employees.csv`
-- `sample_data/employees.json`
-- `sample_data/employees.db`
-
-The JSON sample intentionally includes one invalid salary so validation output is visible.
-
-## 6. Installation steps
+<details>
+<summary>Windows PowerShell</summary>
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+</details>
 
-## 7. Execution steps
+<details>
+<summary>macOS / Linux</summary>
 
-Generate demo input files:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+</details>
+
+## Configuration
+
+Create a `.env` file in the project root. Never commit this file.
+
+```env
+# AWS / S3
+AWS_ACCESS_KEY_ID=your_access_key_id
+AWS_SECRET_ACCESS_KEY=your_secret_access_key
+AWS_REGION=eu-north-1
+S3_BUCKET_NAME=your_s3_bucket_name
+
+# PostgreSQL
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5433
+POSTGRES_DB=etl_pipeline
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_postgres_password
+```
+
+> [!TIP]
+> `.env` and `.env.*` are ignored by Git. You can safely keep local credentials there; use `.env.example` for a commit-safe template if you add one later.
+
+### Verify connectivity
 
 ```powershell
-python generate_sample_data.py
+python test_connections.py
 ```
 
-Run the MCP client workflow:
+This tests the configured PostgreSQL connection and lists objects in the configured S3 bucket.
+
+## Run the pipeline
+
+### 1. Stage every source in the Bronze layer
 
 ```powershell
-python client.py
+python -c "from src.server import batch_ingest_all_sources; print(batch_ingest_all_sources())"
 ```
 
-Run only selected sources:
+This stages the mocked local CSV, Excel, and JSON files plus the configured PostgreSQL table under `landing/` in S3.
+
+### 2. Build the Silver layer
 
 ```powershell
-python client.py --no-json
-python client.py --excel sample_data/employees.xlsx --csv sample_data/employees.csv --no-sql --no-json
+python -c "from src.server import build_complete_silver_layer; print(build_complete_silver_layer())"
 ```
 
-Export to Excel instead of CSV:
+This reads the landing files, normalizes them, removes duplicates, and writes three Parquet datasets to `silver/` in S3.
+
+### 3. Start the FastMCP server
 
 ```powershell
-python client.py --output output/final_employees.xlsx
+python src/server.py
 ```
 
-## 8. Step-by-step explanation of how the code works
+An MCP-compatible client can then discover and call the project tools.
 
-1. `client.py` starts `server.py` as a FastMCP stdio server.
-2. The client calls `list_tools()` and prints the available MCP tools.
-3. For each configured source, the client calls the matching read tool.
-4. The client sends returned records to `normalize_data`.
-5. The client sends normalized records to `validate_data`.
-6. Valid records from each source are passed to `merge_data_sources`.
-7. The merged records are passed to `export_final_dataset`.
-8. The client prints a structured final status object.
+## MCP tools
 
-## 9. Example output
+| Tool | Purpose | Default behavior |
+| --- | --- | --- |
+| `ingest_postgres_table_to_s3` | Extracts a PostgreSQL table as CSV and uploads it to S3. | Reads `store.customer_transactions`. |
+| `ingest_file_to_s3` | Uploads one local raw file to a category in the landing layer. | Caller supplies a path and category. |
+| `batch_ingest_all_sources` | Runs the PostgreSQL, CSV, Excel, and JSON Bronze ingestion steps. | Uses the files in `sample_data/`. |
+| `build_complete_silver_layer` | Builds and uploads the normalized Silver Parquet datasets. | Writes sales, customer, and product tables. |
 
-```json
-{
-  "status": "success",
-  "sources_processed": ["excel", "csv", "json", "sql"],
-  "total_records_read": 11,
-  "total_records_valid": 10,
-  "total_records_invalid": 1,
-  "duplicates_removed": 1,
-  "final_records_exported": 9,
-  "output_file": "C:\\MCP_prac\\output\\final_employees.csv"
-}
+## Data layers and outputs
+
+### Bronze: raw S3 landing files
+
+```text
+landing/sql/customer_transactions.csv
+landing/csv/source_regional_sales.csv
+landing/excel/raw_regional_sales.xlsx
+landing/json/source_api_orders.json
 ```
 
-## 10. How to extend the project for Power BI, APIs, and more databases
+### Silver: standardized Parquet datasets
 
-For Power BI, the demo already includes `read_powerbi_data`, which reads CSV or Excel exports. A direct Power BI API version would add an authenticated reader that calls the Power BI REST API, converts the JSON response to records, then reuses the existing normalizer and validator.
+```text
+silver/fact_sales_transactions/data.parquet
+silver/dim_customers/data.parquet
+silver/dim_products/data.parquet
+```
 
-For REST APIs, add a new reader such as `data_sources/api_reader.py`, register a `read_api_data` tool in `server.py`, and add source aliases in `normalizer.py`.
+The transformations produce these logical entities:
 
-For more databases, replace or extend `sql_reader.py` with SQLAlchemy connection support. The rest of the pipeline can remain unchanged as long as the reader returns `list[dict]` records.
+| Dataset | Description | Key fields |
+| --- | --- | --- |
+| `fact_sales_transactions` | Individual sales transactions from every source. | `transaction_id`, `customer_id`, `product_id`, `transaction_date`, `amount` |
+| `dim_customers` | Deduplicated customer records. | `customer_id`, `full_name`, `email`, `customer_region` |
+| `dim_products` | Deduplicated product and category records. | `product_id`, `product_name`, `category` |
 
-## 11. Best practices and improvements for production
+<details>
+<summary>How data is standardized</summary>
 
-- Move source mappings to configuration files or a metadata database.
-- Add authentication and secret management for external systems.
-- Add richer duplicate rules, such as source priority and record timestamps.
-- Store invalid records in a rejection file for review.
-- Add tests for every reader, mapping, validation rule, and merge rule.
-- Add structured logging and run IDs for auditability.
-- Add batch processing for large files.
+- PostgreSQL column variants such as `id` / `transaction_id` and `total` / `amount` are handled by the SQL transformer.
+- CSV and Excel headers are lowercased, trimmed, and converted to underscore-separated names before their records are combined.
+- JSON orders are flattened with `pandas.json_normalize()`.
+- Customer names are cleaned into first name, last name, and full name fields.
+- Sales are deduplicated by `transaction_id` plus `data_source`; customers and products are deduplicated by their IDs.
+</details>
+
+## Troubleshooting
+
+| Symptom | Likely cause | Resolution |
+| --- | --- | --- |
+| `NoCredentialsError` or S3 authentication failure | AWS values are missing or invalid. | Check the `.env` values and the IAM policy for the bucket. |
+| Connection refused on PostgreSQL | PostgreSQL is unavailable or using another port. | Check `POSTGRES_HOST`, `POSTGRES_PORT`, and that the database service is running. |
+| Missing landing object during Silver build | Bronze ingestion has not run successfully. | Run `batch_ingest_all_sources()` before building Silver. |
+| Parquet engine error | `pyarrow` was not installed in the active environment. | Run `python -m pip install -r requirements.txt`. |
+
+## Security
+
+- `.env`, `.env.*`, private keys, certificates, and common credential-file names are excluded in `.gitignore`.
+- Do not paste access keys or passwords into source code, issues, commits, or README examples.
+- The included `sample_data/` files are mocked; replace them with governed data sources for production use.
+- For production, use short-lived IAM roles or a managed secret store instead of long-lived local access keys where possible.
+
+## Roadmap
+
+- [ ] Add automated tests for transformations and S3 integrations.
+- [ ] Add structured logging, run IDs, and data-quality reports.
+- [ ] Add a configurable metadata layer for source mappings.
+- [ ] Add Databricks / Delta Lake Gold-layer transformations.
+- [ ] Add orchestration through scheduled workflows.
+- [ ] Add secure deployment configuration and managed secret integration.
+
+## License
+
+Add a license file before distributing or reusing this project outside its current scope.
