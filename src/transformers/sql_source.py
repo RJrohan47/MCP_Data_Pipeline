@@ -11,23 +11,24 @@ def process_sql_transactions() -> tuple[list, list, list]:
         df.columns = [c.lower().strip() for c in df.columns]
 
         for _, row in df.iterrows():
-            tx_id = str(row.get("transaction_id", row.get("id", "")))
-            cust_id = str(row.get("customer_id", "CUST_SQL_UNKNOWN"))
-            prod_id = str(row.get("product_id", "PROD_GENERIC"))
+            tx_id = str(row.get("txn_id", "")).strip()
+            cust_id = str(row.get("cust_code", "CUST_SQL_UNKNOWN")).strip()
+            raw_category = str(row.get("category", "General")).strip().title()
+            prod_id = f"PROD_{raw_category.upper().replace(' ', '_')}"
 
             fname, lname, fullname = parse_person_name(
-                row.get("first_name", row.get("fname")),
-                row.get("last_name", row.get("lname"))
+                row.get("customer_firstname"),
+                row.get("customer_lastname")
             )
 
             sales.append({
                 "transaction_id": tx_id,
                 "customer_id": cust_id,
                 "product_id": prod_id,
-                "transaction_date": pd.to_datetime(row.get("transaction_date", row.get("date"))),
-                "amount": float(row.get("amount", row.get("total", 0.0))),
-                "quantity": int(row.get("quantity", 1)),
-                "sales_region": str(row.get("region", row.get("store_region", "Global"))).strip(),
+                "transaction_date": pd.to_datetime(row.get("txn_date"), dayfirst=True),
+                "amount": float(row.get("total_val_inr", 0.0)),
+                "quantity": int(row.get("qty", 1)),
+                "sales_region": str(row.get("customer_country", row.get("customer_city", "Global"))).strip(),
                 "data_source": "postgresql_legacy"
             })
             customers.append({
@@ -35,14 +36,14 @@ def process_sql_transactions() -> tuple[list, list, list]:
                 "first_name": fname,
                 "last_name": lname,
                 "full_name": fullname,
-                "email": str(row.get("email", "")).lower().strip(),
-                "customer_region": str(row.get("region", "Global")).strip(),
+                "email": str(row.get("email_addr", "")).lower().strip(),
+                "customer_region": str(row.get("customer_country", row.get("customer_city", "Global"))).strip(),
                 "data_source": "postgresql_legacy"
             })
             products.append({
                 "product_id": prod_id,
-                "product_name": str(row.get("product_name", "Standard Item")).strip(),
-                "category": str(row.get("category", "General")).strip(),
+                "product_name": f"{raw_category} Item",
+                "category": raw_category,
                 "data_source": "postgresql_legacy"
             })
     except Exception as e:
