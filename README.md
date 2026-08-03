@@ -1,6 +1,6 @@
-# Multi-Source Lakehouse Ingestion Pipeline
+# Multi-Source Lakehouse Pipeline
 
-An end-to-end Python data pipeline that uses **FastMCP** to expose reusable ingestion tools. It stages mocked PostgreSQL, CSV, Excel, and JSON sales data in **Amazon S3**, standardizes those sources into a common model, and writes Snappy-compressed **Parquet** tables to a Silver layer.
+An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, CSV, Excel, and JSON sales data into an **AWS S3** landing zone, standardizes it into a common model as **Parquet**, then builds it up through a **Databricks (Unity Catalog + Delta Lake)** lakehouse into business-ready Gold tables — including a customer segmentation model, product performance, and regional/monthly sales marts.
 
 > [!NOTE]
 > All files in `sample_data/` are mocked demo data and are intentionally kept in the repository. Credentials are read only from a local `.env` file, which is ignored by Git.
@@ -28,13 +28,13 @@ An end-to-end Python data pipeline that uses **FastMCP** to expose reusable inge
  CSV file ──────────┼──> FastMCP tools ───> Amazon S3 landing/
  Excel workbook ────┤                         ├── sql/
  JSON API payload ──┘                         ├── csv/
-                                            ├── excel/
-                                            └── json/
+                                               ├── excel/
+                                               └── json/
                                                         │
                                                         ▼
                     SILVER — STANDARDIZATION AND PARQUET
 
-                    Source transformers normalize, combine,
+                    Python transformers normalize, combine,
                        and deduplicate mocked source data
                                                         │
                                                         ▼
@@ -42,6 +42,23 @@ An end-to-end Python data pipeline that uses **FastMCP** to expose reusable inge
                                              ├── fact_sales_transactions/
                                              ├── dim_customers/
                                              └── dim_products/
+                                                        │
+                                                        ▼
+         DATABRICKS LAKEHOUSE — UNITY CATALOG (mcp_lakehouse)
+
+  silver_staging (external Delta tables over S3 silver/ Parquet)
+                                                        │
+                                                        ▼
+       silver_clean (managed Delta tables — deduped,
+        surrogate keys, standardized types & currency)
+                                                        │
+                                                        ▼
+             gold (business-ready Delta marts)
+             ├── customer_segmentation
+             ├── product_performance
+             ├── regional_sales
+             ├── regional_product_performance
+             └── monthly_sales
 ```
 
 ## Features
@@ -50,26 +67,37 @@ An end-to-end Python data pipeline that uses **FastMCP** to expose reusable inge
 - **MCP tool interface:** FastMCP exposes ingestion and transformation routines as callable tools.
 - **Schema normalization:** Source-specific column names are mapped into common sales, customer, and product entities.
 - **In-memory S3 processing:** Landing files are read from S3 and Parquet is written through memory buffers.
-- **Efficient Silver storage:** Output is Apache Parquet with Snappy compression.
+- **Lakehouse layer on Databricks:** Unity Catalog (`mcp_lakehouse`) with `silver_staging`, `silver_clean`, and `gold` schemas built on Delta Lake.
+- **Business-ready Gold marts:** PySpark aggregations for customer segmentation (RFM-style recency/frequency/monetary with Active/Risky/Inactive status), product performance, and regional/monthly sales.
 - **Mocked data included:** The repository can be inspected without sharing real business data.
 
 ## Repository structure
 
 ```text
 .
-├── sample_data/                         # Mocked CSV, Excel, and JSON source files
+├── sample_data/                          # Mocked CSV, Excel, and JSON source files
 ├── src/
-│   ├── config.py                         # Reads AWS and PostgreSQL variables from .env
-│   ├── database.py                       # PostgreSQL table-to-CSV extraction
-│   ├── storage.py                        # Amazon S3 client and upload helper
-│   ├── parquet_utils.py                  # S3 reads and Snappy Parquet writes
-│   ├── server.py                         # FastMCP server and public tools
+│   ├── config.py                          # Reads AWS and PostgreSQL variables from .env
+│   ├── database.py                        # PostgreSQL table-to-CSV extraction
+│   ├── storage.py                         # Amazon S3 client and upload helper
+│   ├── parquet_utils.py                   # S3 reads and Snappy Parquet writes
+│   ├── server.py                          # FastMCP server and public tools
 │   └── transformers/
-│       ├── sql_source.py                 # PostgreSQL landing-data transformer
-│       ├── spreadsheet_source.py         # CSV and Excel transformer
-│       ├── json_source.py                # JSON order transformer
-│       └── base.py                       # Shared name-cleaning helper
-├── test_connections.py                   # Optional AWS and PostgreSQL connectivity test
+│       ├── sql_source.py                  # PostgreSQL landing-data transformer
+│       ├── spreadsheet_source.py          # CSV and Excel transformer
+│       ├── json_source.py                 # JSON order transformer
+│       └── base.py                        # Shared name-cleaning helper
+├── DDL/
+│   ├── all_schemas_access.sql             # Catalog + schema bootstrap (silver_staging, silver_clean, gold)
+│   ├── silver_staging/                    # External Delta table definitions over S3 silver/ Parquet
+│   ├── silver_clean/                      # Managed Delta table definitions (cleaned, keyed)
+│   └── gold/                              # Business mart table definitions
+├── Notebooks/
+│   ├── 1_Creating mcp pipeline catalog and schema.ipynb   # Unity Catalog + external table setup
+│   ├── 2_Loading and viewing staging silver schema data.ipynb  # Sanity-check silver_staging
+│   ├── 3_Cleaning and Transforming silver staging and loading in silver clean.ipynb
+│   └── 4_Business Ready Gold Layer.ipynb  # Builds all 5 Gold tables
+├── test_connections.py                    # Optional AWS and PostgreSQL connectivity test
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -82,6 +110,7 @@ An end-to-end Python data pipeline that uses **FastMCP** to expose reusable inge
 - Python 3.10 or later
 - An AWS account, S3 bucket, and IAM credentials with bucket access
 - A reachable PostgreSQL instance containing the configured source table
+- A Databricks workspace with Unity Catalog enabled, and access to the same S3 bucket (for the lakehouse layer)
 
 ### Install
 
@@ -128,6 +157,8 @@ POSTGRES_PASSWORD=your_postgres_password
 
 > [!TIP]
 > `.env` and `.env.*` are ignored by Git. You can safely keep local credentials there; use `.env.example` for a commit-safe template if you add one later.
+>
+> The S3 location referenced by `DDL/silver_staging/*.sql` must point at the same bucket configured in `S3_BUCKET_NAME` — update the `LOCATION` clause in those files if you use a different bucket name.
 
 ### Verify connectivity
 
@@ -147,7 +178,7 @@ python -c "from src.server import batch_ingest_all_sources; print(batch_ingest_a
 
 This stages the mocked local CSV, Excel, and JSON files plus the configured PostgreSQL table under `landing/` in S3.
 
-### 2. Build the Silver layer
+### 2. Build the Silver layer (S3 Parquet)
 
 ```powershell
 python -c "from src.server import build_complete_silver_layer; print(build_complete_silver_layer())"
@@ -162,6 +193,19 @@ python src/server.py
 ```
 
 An MCP-compatible client can then discover and call the project tools.
+
+### 4. Build the Databricks lakehouse layer
+
+Run the following notebooks, in order, against a Databricks cluster or SQL warehouse with Unity Catalog access:
+
+| Notebook | Purpose |
+| --- | --- |
+| `1_Creating mcp pipeline catalog and schema.ipynb` | Creates the `mcp_lakehouse` catalog, the `silver_staging` / `silver_clean` / `gold` schemas, and external tables over the S3 `silver/` Parquet output. |
+| `2_Loading and viewing staging silver schema data.ipynb` | Sanity-checks that `silver_staging` tables read correctly from S3. |
+| `3_Cleaning and Transforming silver staging and loading in silver clean.ipynb` | Cleans, dedupes, and adds surrogate keys, writing managed Delta tables to `silver_clean`. |
+| `4_Business Ready Gold Layer.ipynb` | Builds the 5 Gold Delta tables from `silver_clean`. |
+
+The DDL under `DDL/` mirrors what these notebooks create and can be run directly (e.g. `DDL/all_schemas_access.sql`) to bootstrap or inspect the catalog independently of the notebooks.
 
 ## MCP tools
 
@@ -183,7 +227,7 @@ landing/excel/raw_regional_sales.xlsx
 landing/json/source_api_orders.json
 ```
 
-### Silver: standardized Parquet datasets
+### Silver: standardized Parquet datasets (S3)
 
 ```text
 silver/fact_sales_transactions/data.parquet
@@ -191,13 +235,33 @@ silver/dim_customers/data.parquet
 silver/dim_products/data.parquet
 ```
 
-The transformations produce these logical entities:
-
 | Dataset | Description | Key fields |
 | --- | --- | --- |
-| `fact_sales_transactions` | Individual sales transactions from every source. | `transaction_id`, `customer_id`, `product_id`, `transaction_date`, `amount` |
+| `fact_sales_transactions` | Individual sales transactions from every source. | `transaction_id`, `customer_id`, `product_id`, `transaction_date`, `amount`, `quantity`, `sales_region` |
 | `dim_customers` | Deduplicated customer records. | `customer_id`, `full_name`, `email`, `customer_region` |
 | `dim_products` | Deduplicated product and category records. | `product_id`, `product_name`, `category` |
+
+### silver_staging: external Delta tables (Databricks, `mcp_lakehouse.silver_staging`)
+
+Read directly off the S3 `silver/` Parquet output — same shape as above, with the addition of `data_source` for lineage back to the originating system.
+
+### silver_clean: cleaned, keyed Delta tables (Databricks, `mcp_lakehouse.silver_clean`)
+
+| Table | Key fields | Notes |
+| --- | --- | --- |
+| `dim_customers` | `customer_key`, `customer_id`, `full_name`, `email` | Surrogate key added; missing emails backfilled from name; `data_source` dropped. |
+| `dim_products` | `product_key`, `product_type`, `category` | `product_id` prefix (`PROD_`) stripped into `product_type`. |
+| `fact_sales_transactions` | `transaction_key`, `transaction_id`, `customer_id`, `product_type`, `transaction_date`, `Year`, `Month`, `quantity`, `amount_in_USD`, `sales_region` | Invalid rows (non-positive amount/quantity, missing customer ID) filtered out; amounts standardized to USD; `Year`/`Month` derived from `transaction_date`. |
+
+### gold: business-ready Delta marts (Databricks, `mcp_lakehouse.gold`)
+
+| Table | Description | Key fields |
+| --- | --- | --- |
+| `customer_segmentation` | Per-customer recency/frequency/monetary summary with a lifecycle status. | `customer_id`, `days_since_last_purchase`, `purchase_frequency`, `total_monetary_value`, `customer_status` (`Active` ≤30 days, `Risky` ≤100 days, else `Inactive`) |
+| `product_performance` | Revenue and volume by product type. | `product_type`, `total_customers`, `total_transactions`, `total_quantity_sold`, `total_revenue`, `avg_transaction_value` |
+| `regional_sales` | Revenue and volume by sales region. | `sales_region`, `Total_Customers`, `Total_Transactions`, `Total_Sales`, `Total_Quantity` |
+| `regional_product_performance` | Revenue and volume by region × product type. | `sales_region`, `product_type`, `transactions`, `quantity_sold`, `revenue` |
+| `monthly_sales` | Revenue and volume by calendar month. | `MonthYear`, `Total_Customers`, `Total_Transactions`, `Total_Sales`, `Total_Quantity` |
 
 <details>
 <summary>How data is standardized</summary>
@@ -207,6 +271,8 @@ The transformations produce these logical entities:
 - JSON orders are flattened with `pandas.json_normalize()`.
 - Customer names are cleaned into first name, last name, and full name fields.
 - Sales are deduplicated by `transaction_id` plus `data_source`; customers and products are deduplicated by their IDs.
+- In `silver_clean`, transaction amounts are standardized to USD, surrogate keys (`*_key`) are added, and invalid rows (non-positive amount/quantity, missing customer ID) are dropped before the Gold layer is built.
+
 </details>
 
 ## Troubleshooting
@@ -217,6 +283,8 @@ The transformations produce these logical entities:
 | Connection refused on PostgreSQL | PostgreSQL is unavailable or using another port. | Check `POSTGRES_HOST`, `POSTGRES_PORT`, and that the database service is running. |
 | Missing landing object during Silver build | Bronze ingestion has not run successfully. | Run `batch_ingest_all_sources()` before building Silver. |
 | Parquet engine error | `pyarrow` was not installed in the active environment. | Run `python -m pip install -r requirements.txt`. |
+| `TABLE_OR_VIEW_NOT_FOUND` on `silver_staging` in Databricks | External table created before S3 `silver/` data existed, or bucket/path mismatch. | Run the Python Silver step first, confirm the `LOCATION` in `DDL/silver_staging/*.sql` matches your bucket, then re-run Notebook 1. |
+| `CATALOG_NOT_FOUND` / `SCHEMA_NOT_FOUND` in Databricks | Catalog/schemas not yet created in this workspace. | Run `DDL/all_schemas_access.sql` or Notebook 1 before the cleaning/Gold notebooks. |
 
 ## Security
 
@@ -229,10 +297,11 @@ The transformations produce these logical entities:
 
 - [ ] Add automated tests for transformations and S3 integrations.
 - [ ] Add structured logging, run IDs, and data-quality reports.
+- [ ] Add data-quality checks in `silver_clean` before Gold aggregation runs.
 - [ ] Add a configurable metadata layer for source mappings.
-- [ ] Add Databricks / Delta Lake Gold-layer transformations.
-- [ ] Add orchestration through scheduled workflows.
+- [ ] Orchestrate the notebooks with Databricks Workflows (or another scheduler) instead of manual, ordered runs.
 - [ ] Add secure deployment configuration and managed secret integration.
+- [ ] Connect a BI tool (e.g. Power BI) to the Gold tables for stakeholder-facing dashboards.
 
 ## License
 
