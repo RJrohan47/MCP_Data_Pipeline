@@ -1,6 +1,6 @@
 # Multi-Source Lakehouse Pipeline
 
-An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, CSV, Excel, and JSON sales data into an **AWS S3** landing zone, standardizes it into a common model as **Parquet**, builds it up through a **Databricks (Unity Catalog + Delta Lake)** lakehouse into business-ready Gold tables, and surfaces those tables in a 5-page **Databricks AI/BI dashboard** — covering executive KPIs, regional and product performance, and customer segmentation.
+An end-to-end, orchestrated data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, CSV, Excel, and JSON sales data into an **AWS S3** landing zone, standardizes it into a common model as **Parquet**, builds it up through a **Databricks (Unity Catalog + Delta Lake)** lakehouse into business-ready Gold tables, and serves those tables two ways: a 5-page **Databricks AI/BI dashboard** and a **Genie Space** for natural-language Q&A. A **Databricks Job** chains the full lakehouse build and dashboard refresh into a single, repeatable, on-demand or scheduled run — from raw files to a query-ready agent, following each step automatically.
 
 > [!NOTE]
 > All files in `sample_data/` are mocked demo data and are intentionally kept in the repository. Credentials are read only from a local `.env` file, which is ignored by Git.
@@ -16,6 +16,8 @@ An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, C
 - [MCP tools](#mcp-tools)
 - [Data layers and outputs](#data-layers-and-outputs)
 - [AI/BI dashboard](#aibi-dashboard)
+- [Orchestration](#orchestration)
+- [Genie Space](#genie-space)
 - [Troubleshooting](#troubleshooting)
 - [Security](#security)
 - [Roadmap](#roadmap)
@@ -45,26 +47,35 @@ An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, C
                                              └── dim_products/
                                                         │
                                                         ▼
-         DATABRICKS LAKEHOUSE — UNITY CATALOG (mcp_lakehouse)
-
-  silver_staging (external Delta tables over S3 silver/ Parquet)
-                                                        │
-                                                        ▼
-       silver_clean (managed Delta tables — deduped,
-        surrogate keys, standardized types & currency)
-                                                        │
-                                                        ▼
-             gold (business-ready Delta marts)
-             ├── customer_segmentation
-             ├── product_performance
-             ├── regional_sales
-             ├── regional_product_performance
-             └── monthly_sales
-                                                        │
-                                                        ▼
-          DATABRICKS AI/BI DASHBOARD (Customer Sales Report)
-     Executive Summary · Regional Analysis · Product Performance
-              Customer Analytics · Global Filters
+   ┌─────────────────────────────────────────────────────────────────┐
+   │      DATABRICKS JOB: MCP_Data_Pipeline_Run (orchestration)       │
+   │                                                                   │
+   │  Setup_CatalogSchema → Load_StagingData → Clean_StagingData →     │
+   │              Creating_GoldLayer → Customer_Sales_Report           │
+   │                                                                   │
+   │      DATABRICKS LAKEHOUSE — UNITY CATALOG (mcp_lakehouse)         │
+   │                                                                   │
+   │  silver_staging (external Delta tables over S3 silver/ Parquet)   │
+   │                          │                                       │
+   │                          ▼                                       │
+   │      silver_clean (managed Delta tables — deduped,                │
+   │       surrogate keys, standardized types & currency)              │
+   │                          │                                       │
+   │                          ▼                                       │
+   │             gold (business-ready Delta marts)                    │
+   │             ├── customer_segmentation                            │
+   │             ├── product_performance                              │
+   │             ├── regional_sales                                   │
+   │             ├── regional_product_performance                     │
+   │             └── monthly_sales                                    │
+   └─────────────────────────┬─────────────────────────┬─────────────┘
+                              │                         │
+                              ▼                         ▼
+      DATABRICKS AI/BI DASHBOARD              GENIE SPACE (natural-
+        (Customer Sales Report)                 language Q&A over
+   Executive Summary · Regional Analysis         the Gold tables)
+   Product Performance · Customer Analytics
+              · Global Filters
 ```
 
 ## Features
@@ -76,6 +87,8 @@ An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, C
 - **Lakehouse layer on Databricks:** Unity Catalog (`mcp_lakehouse`) with `silver_staging`, `silver_clean`, and `gold` schemas built on Delta Lake.
 - **Business-ready Gold marts:** PySpark aggregations for customer segmentation (RFM-style recency/frequency/monetary with Active/Risky/Inactive status), product performance, and regional/monthly sales.
 - **Databricks AI/BI dashboard:** A 5-page Lakeview dashboard (`Customer_Sales_Report.lvdash.json`) built directly on the Gold tables, with KPI counters, trend and regional charts, and an interactively sortable top-customers table.
+- **End-to-end orchestration:** A Databricks Job (`MCP_Data_Pipeline_Run`) chains catalog setup, staging, cleaning, Gold-layer build, and dashboard refresh into a single on-demand or scheduled run, with Unity Catalog lineage tracked automatically.
+- **Genie Space:** A natural-language analytics agent over the Gold tables, letting non-technical users ask sales, customer, and regional questions directly without writing SQL.
 - **Mocked data included:** The repository can be inspected without sharing real business data.
 
 ## Repository structure
@@ -106,6 +119,8 @@ An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, C
 │   └── 4_Business Ready Gold Layer.ipynb  # Builds all 5 Gold tables
 ├── Customer_Analytical_Report/
 │   └── Customer_Sales_Report.lvdash.json  # Databricks AI/BI (Lakeview) dashboard definition
+├── assets/
+│   └── screenshots/                       # README screenshots (orchestration Job, Genie Space)
 ├── test_connections.py                    # Optional AWS and PostgreSQL connectivity test
 ├── requirements.txt
 ├── .gitignore
@@ -119,7 +134,7 @@ An end-to-end data pipeline that uses **FastMCP** to ingest mocked PostgreSQL, C
 - Python 3.10 or later
 - An AWS account, S3 bucket, and IAM credentials with bucket access
 - A reachable PostgreSQL instance containing the configured source table
-- A Databricks workspace with Unity Catalog enabled, and access to the same S3 bucket (for the lakehouse layer and dashboard)
+- A Databricks workspace with Unity Catalog enabled, and access to the same S3 bucket (for the lakehouse layer, dashboard, orchestration Job, and Genie Space)
 
 ### Install
 
@@ -220,6 +235,14 @@ The DDL under `DDL/` mirrors what these notebooks create and can be run directly
 
 In a Databricks workspace with access to the `mcp_lakehouse.gold` schema, import `Customer_Analytical_Report/Customer_Sales_Report.lvdash.json` as a new Lakeview dashboard (Dashboards → Create → Import). See [AI/BI dashboard](#aibi-dashboard) below for what it contains.
 
+### 6. Automate steps 4–5 with the orchestration Job
+
+Steps 4 and 5 don't have to be run by hand every time — the `MCP_Data_Pipeline_Run` Databricks Job chains catalog setup, staging, cleaning, the Gold build, and the dashboard refresh into one on-demand or scheduled run. See [Orchestration](#orchestration) below.
+
+### 7. Ask questions in the Genie Space
+
+Once the Gold tables exist, the `MCP Data Pipeline Sales Analytics Agent` Genie Space can answer sales, customer, and regional questions directly in natural language. See [Genie Space](#genie-space) below.
+
 ## MCP tools
 
 | Tool | Purpose | Default behavior |
@@ -302,6 +325,41 @@ Read directly off the S3 `silver/` Parquet output — same shape as above, with 
 
 The Customer Analytics page's top-customers table is parameter-driven rather than statically sorted: `sort_by` (Monetary Value / Purchase Frequency) and `sort_order` (Highest to Lowest / Lowest to Highest) filter widgets are bound to SQL `CASE` expressions in the underlying query, so the ranking updates live as a viewer changes the filters — no static "top N" assumption baked into the query.
 
+## Orchestration
+
+![Databricks Job orchestrating the full pipeline](assets/screenshots/databricks_job_orchestration.png)
+
+`MCP_Data_Pipeline_Run` is a Databricks Job that chains the entire lakehouse build into a single run, in dependency order:
+
+```text
+Setup_CatalogSchema → Load_StagingData → Clean_StagingData → Creating_GoldLayer → Customer_Sales_Report
+```
+
+| Task | What it does |
+| --- | --- |
+| `Setup_CatalogSchema` | Runs Notebook 1 — creates the `mcp_lakehouse` catalog and schemas. |
+| `Load_StagingData` | Runs Notebook 2 — verifies `silver_staging` reads correctly from S3. |
+| `Clean_StagingData` | Runs Notebook 3 — cleans and loads `silver_clean`. |
+| `Creating_GoldLayer` | Runs Notebook 4 — builds all 5 Gold tables. |
+| `Customer_Sales_Report` | Refreshes the AI/BI dashboard so it reflects the latest Gold data. |
+
+Unity Catalog tracks lineage across the whole run automatically — the job currently reports **13 upstream tables and 11 downstream tables** — and Photon performance optimization is enabled on the job cluster. The job can be triggered on demand (**Run now**) or put on a recurring schedule from the same Jobs & Pipelines UI.
+
+## Genie Space
+
+![MCP Data Pipeline Sales Analytics Agent Genie Space](assets/screenshots/genie_space_sales_analytics_agent.png)
+
+**MCP Data Pipeline Sales Analytics Agent** is a Databricks Genie Space built directly on the Gold tables, letting anyone — not just SQL users — ask sales, customer, and regional questions in plain English and get answered from governed, business-ready data. Capabilities include:
+
+- Identifying high-value customers via RFM segmentation, lifetime value, and activity status.
+- Tracking monthly sales trends, revenue, customer counts, and product quantities for forecasting and year-over-year comparisons.
+- Analyzing product-level performance (customer reach, units sold, revenue) to inform portfolio decisions.
+- Comparing product performance and sales across regions for distribution and marketing planning.
+
+Example questions it answers directly: *"Give me Top Customers data who has higher monetary value based on their status,"* *"In which region there was maximum number of transactions?"*, and *"What is the monthly trend of total sales revenue?"*
+
+Because it sits on top of the same Gold tables the dashboard and orchestration Job maintain, the Genie Space always reflects the latest successful pipeline run — no separate data prep required.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Resolution |
@@ -313,6 +371,8 @@ The Customer Analytics page's top-customers table is parameter-driven rather tha
 | `TABLE_OR_VIEW_NOT_FOUND` on `silver_staging` in Databricks | External table created before S3 `silver/` data existed, or bucket/path mismatch. | Run the Python Silver step first, confirm the `LOCATION` in `DDL/silver_staging/*.sql` matches your bucket, then re-run Notebook 1. |
 | `CATALOG_NOT_FOUND` / `SCHEMA_NOT_FOUND` in Databricks | Catalog/schemas not yet created in this workspace. | Run `DDL/all_schemas_access.sql` or Notebook 1 before the cleaning/Gold notebooks. |
 | Dashboard imports with broken/empty visuals | Gold tables haven't been built yet, or the importing workspace can't reach `mcp_lakehouse.gold`. | Run Notebook 4 first, and confirm Unity Catalog permissions on the `gold` schema for the importing user. |
+| Orchestration Job task fails partway through | An upstream task (e.g. `Clean_StagingData`) errored, so downstream tasks didn't run. | Check the failed task's run logs in Jobs & Pipelines; task dependencies mean a fix only requires re-running from the failed step, not the whole job. |
+| Genie Space gives an outdated or empty answer | The Gold tables haven't been refreshed since the last data change. | Trigger `MCP_Data_Pipeline_Run` (or wait for its schedule) before querying the Genie Space again. |
 
 ## Security
 
@@ -327,9 +387,8 @@ The Customer Analytics page's top-customers table is parameter-driven rather tha
 - [ ] Add structured logging, run IDs, and data-quality reports.
 - [ ] Add data-quality checks in `silver_clean` before Gold aggregation runs.
 - [ ] Add a configurable metadata layer for source mappings.
-- [ ] Orchestrate the notebooks with Databricks Workflows (or another scheduler) instead of manual, ordered runs.
 - [ ] Add secure deployment configuration and managed secret integration.
-- [ ] Add a scheduled refresh to the AI/BI dashboard so it stays current as new data lands in Gold.
+- [ ] Expand Genie Space instructions/examples to cover product- and region-level drill-downs.
 
 ## License
 
