@@ -1517,8 +1517,8 @@
                       "expression": "`customer_status`"
                     },
                     {
-                      "name": "avg(purchase_frequency)",
-                      "expression": "AVG(`purchase_frequency`)"
+                      "name": "countdistinct(customer_id)",
+                      "expression": "COUNT(DISTINCT `customer_id`)"
                     }
                   ],
                   "disaggregated": false
@@ -1526,23 +1526,26 @@
               }
             ],
             "spec": {
-              "version": 3,
               "frame": {
-                "title": "Customer Purchase Frequency",
-                "showTitle": true
+                "showTitle": true,
+                "title": {
+                  "value": "Customer Purchase Frequency",
+                  "fields": []
+                }
               },
+              "version": 3,
               "widgetType": "bar",
               "encodings": {
                 "x": {
                   "fieldName": "customer_status",
-                  "displayName": "customer_status",
+                  "displayName": "Customer Status",
                   "scale": {
                     "type": "categorical"
                   }
                 },
                 "y": {
-                  "fieldName": "avg(purchase_frequency)",
-                  "displayName": "purchase_frequency",
+                  "fieldName": "countdistinct(customer_id)",
+                  "displayName": "Customer Count",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -1554,25 +1557,29 @@
                     "type": "categorical",
                     "mappings": [
                       {
-                        "value": "Active",
                         "color": {
                           "themeColorType": "visualizationColors",
                           "position": 3
-                        }
+                        },
+                        "value": "Active"
                       },
                       {
-                        "value": "Inactive",
                         "color": {
                           "themeColorType": "visualizationColors",
                           "position": 4
-                        }
+                        },
+                        "value": "Inactive"
                       },
                       {
-                        "value": "Risky",
                         "color": {
                           "themeColorType": "visualizationColors",
                           "position": 2
-                        }
+                        },
+                        "value": "Risky"
+                      },
+                      {
+                        "color": "#999999",
+                        "value": "Never Purchased"
                       }
                     ]
                   }
